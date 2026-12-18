@@ -212,3 +212,25 @@ backToTopButton?.addEventListener('click', () => window.scrollTo({ top: 0, behav
   `;
   document.head.append(style);
 })();
+
+// Reveal suave ao rolar (respeita prefers-reduced-motion; sem JS, nada some)
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  const targets = document.querySelectorAll(
+    '.section h2, .post-card, .video-card, .instagram-embed-card, .ticket-price-card, .sponsor-card, .realizacao-card, .event-contact'
+  );
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  targets.forEach((el, i) => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = `${(i % 3) * 90}ms`;
+    io.observe(el);
+  });
+})();
